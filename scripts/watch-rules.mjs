@@ -14,7 +14,11 @@ import { createHash } from 'node:crypto'
 import { mkdir, readFile, writeFile } from 'node:fs/promises'
 
 const STATE_FILE = '.watch-state/state.json'
-const UA = { 'User-Agent': 'Mozilla/5.0 (soul-loan rules watcher)' }
+const UA = {
+  'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36',
+  Accept: 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8',
+  'Accept-Language': 'ko-KR,ko;q=0.9,en;q=0.8',
+}
 
 // 제목에 이 중 하나라도 있으면 알림
 const KEYWORDS = ['대출', '주택담보', '주담대', 'DSR', 'LTV', '디딤돌', '보금자리', '가계부채', '주택시장', '규제지역', '조정대상', '투기과열', '생애최초', '신생아 특례']
