@@ -185,14 +185,16 @@ async function main() {
   }
   if (recovered.length) lines.push(`[영끌판독기] 규정 감시: 다시 읽혀요 — ${recovered.join(', ')}`)
 
-  if (lines.length) await slack(lines.join('\n'))
-  else console.log('새 발표 없음')
+  // 슬랙으로 보낸 내용도 실행 기록(Actions 로그)에 남긴다
+  console.log(lines.join('\n') || '새 발표 없음')
+  if (lines.length && !process.env.DRY_RUN) await slack(lines.join('\n'))
 
   state.seen = [...seen].slice(-3000)
   state.checkedAt = new Date().toISOString()
   await mkdir('.watch-state', { recursive: true })
   await writeFile(STATE_FILE, JSON.stringify(state, null, 1))
   console.log(`기록 ${state.seen.length}건, 새 발표 ${fresh.length}, 바뀐 페이지 ${changed.length}, 실패 ${Object.keys(state.failing).length}`)
+  for (const [k, v] of Object.entries(state.failing)) console.log(`  못 읽는 중: ${k} (${v})`)
 }
 
 await main()
