@@ -1,0 +1,32 @@
+# 매일 아침 9시(한국 시간) 대출 규정 관련 새 발표를 확인해서 슬랙으로 알림
+# 필요한 것: 레포 Settings → Secrets and variables → Actions 에 SLACK_WEBHOOK_URL
+name: 대출 규정 감시
+
+on:
+  schedule:
+    - cron: '0 0 * * *' # UTC 0시 = 한국 9시
+  workflow_dispatch: # Actions 탭에서 'Run workflow' 로 바로 실행
+
+jobs:
+  watch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      # 지난번에 본 글 목록을 이어받는다 (커밋하면 Vercel 배포가 돌아서 캐시에 보관)
+      - uses: actions/cache/restore@v4
+        with:
+          path: .watch-state
+          key: watch-state-${{ github.run_id }}
+          restore-keys: watch-state-
+      - run: node scripts/watch-rules.mjs
+        env:
+          SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
+      - uses: actions/cache/save@v4
+        if: always()
+        with:
+          path: .watch-state
+          key: watch-state-${{ github.run_id }}
