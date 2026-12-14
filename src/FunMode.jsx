@@ -2,7 +2,8 @@ import { useEffect, useMemo, useState } from 'react'
 import { COMPLEXES } from './data/complexes.js'
 import { yearsToBuy, maxLoan, extraCosts, formatWon, formatEok } from './lib/calc.js'
 import { verdict, label, lifetimes } from './lib/funny.js'
-import { makeShareImage } from './lib/shareCard.js'
+import { makeShareImage, SHARE_W, SHARE_H } from './lib/shareCard.js'
+import { shareKakao, preloadKakao, SITE } from './lib/kakao.js'
 import Emoji from './Emoji.jsx'
 
 const MAN = 1e4
@@ -203,13 +204,28 @@ function Result({ target, seed, monthly, onBack, onReset, onSerious }) {
   const loanAmount = maxLoan(target.price, target.regulated)
   const [sharing, setSharing] = useState('')
 
+  useEffect(preloadKakao, [])
+  const shareText = `${target.name}, 현금으로 모으면 나는 ${label(cash)} 걸린대요 🫠`
+
+  // kakao: 그림 + 결과 + [나도 계산해보기] 버튼 / link: 결과 한 줄 + 사이트 링크 (카톡 말고 다른 앱) / save: 그림 저장
   async function share(mode) {
-    setSharing('만드는 중…')
+    setSharing(mode === 'link' ? '' : '만드는 중…')
     try {
+      if (mode === 'link') {
+        if (navigator.share) {
+          await navigator.share({ title: '영끌판독기', text: shareText, url: SITE })
+        } else {
+          await navigator.clipboard.writeText(`${shareText}\n${SITE}`)
+          setSharing('링크를 복사했어요. 붙여넣기 하면 돼요')
+          return
+        }
+        setSharing('')
+        return
+      }
       const blob = await makeShareImage({ target, verdict: v, loanLabel: label(loan), cashLabel: label(cash), risingLabel: label(rising), seed, monthly })
       const file = new File([blob], '저집사려면몇년.png', { type: 'image/png' })
-      if (mode === 'share' && navigator.canShare?.({ files: [file] })) {
-        await navigator.share({ files: [file], title: '저 집 사려면 몇 년?', text: `${target.name}, 현금으로 모으면 나는 ${label(cash)} 걸린대요 🫠`, url: location.href })
+      if (mode === 'kakao') {
+        await shareKakao({ file, width: SHARE_W, height: SHARE_H, title: shareText, description: '저 집 사려면 나는 몇 년 걸릴까? · 영끌판독기' })
       } else {
         const a = document.createElement('a')
         a.href = URL.createObjectURL(blob)
@@ -219,7 +235,8 @@ function Result({ target, seed, monthly, onBack, onReset, onSerious }) {
       }
       setSharing('')
     } catch (e) {
-      setSharing(e?.name === 'AbortError' ? '' : '이미지를 만들지 못했어요')
+      if (e?.name === 'AbortError') return setSharing('')
+      setSharing(mode === 'kakao' ? '카카오톡 공유를 열지 못했어요' : mode === 'link' ? '공유하지 못했어요' : '이미지를 만들지 못했어요')
     }
   }
 
@@ -317,8 +334,11 @@ function Result({ target, seed, monthly, onBack, onReset, onSerious }) {
       </details>
 
       <div className="share">
-        <button className="primary" onClick={() => share('share')}>
-          결과 공유하기
+        <button className="kakao" onClick={() => share('kakao')}>
+          카카오톡으로 공유
+        </button>
+        <button className="ghost" onClick={() => share('link')}>
+          링크 공유
         </button>
         <button className="ghost" onClick={() => share('save')}>
           이미지 저장

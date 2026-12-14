@@ -347,7 +347,23 @@ a {
 
 .share {
   display: grid;
+  grid-template-columns: 1fr 1fr;
   gap: 8px;
+}
+.share .kakao,
+.share .hint {
+  grid-column: 1 / -1;
+}
+/* 카카오 공식 색 (카카오톡 공유 버튼 디자인 가이드) */
+.kakao {
+  width: 100%;
+  border: 0;
+  border-radius: 14px;
+  padding: 14px 16px;
+  cursor: pointer;
+  font-weight: 700;
+  background: #fee500;
+  color: rgba(0, 0, 0, 0.85);
 }
 
 .serious {

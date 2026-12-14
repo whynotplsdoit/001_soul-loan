@@ -1,8 +1,10 @@
 import { formatEok, formatWon } from './calc.js'
 import { emojiSrc } from '../Emoji.jsx'
 
-const W = 1080
-const H = 1350
+export const SHARE_W = 1080
+const W = SHARE_W
+export const SHARE_H = 1350
+const H = SHARE_H
 const FONT = `'Pretendard Variable', 'Pretendard', system-ui, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif`
 
 /** 결과를 공유용 PNG 한 장으로 그린다 */
