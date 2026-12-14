@@ -4,7 +4,7 @@
 // 보는 곳
 //  1) 금융위원회 보도자료 — 제목에 대출 관련 단어가 있는 새 글
 //  2) 정책브리핑 보도자료(국토부 등 전 부처) — 같은 기준
-//  3) 주택도시기금 디딤돌 안내 페이지 — 내용이 바뀌었는지
+//  3) PAGES 에 넣은 안내 페이지 — 내용이 바뀌었는지 (지금은 없음, 아래 설명)
 //
 // 실행: SLACK_WEBHOOK_URL=... node scripts/watch-rules.mjs
 //  - 이전 기록은 .watch-state/state.json (GitHub Actions 캐시로 이어받음)
@@ -25,10 +25,10 @@ const KEYWORDS = ['대출', '주택담보', '주담대', 'DSR', 'LTV', '디딤�
 // 검색창에 넣어볼 단어 (목록 첫 페이지만 보면 하루에 글이 많은 날 놓칠 수 있어서 검색으로 본다)
 const SEARCH_WORDS = ['대출', '주택', 'DSR', '가계부채', '디딤돌', '보금자리']
 
-const PAGES = [
-  { label: '주택도시기금 내집마련 디딤돌 안내', url: 'https://nhuf.molit.go.kr/FP/FP05/FP0503/FP05030101.jsp' },
-  { label: '주택도시기금 신생아 특례 디딤돌 안내', url: 'https://nhuf.molit.go.kr/FP/FP05/FP0503/FP05030801.jsp' },
-]
+// 내용이 바뀌었는지 볼 안내 페이지.
+// 주택도시기금(nhuf.molit.go.kr) 디딤돌 안내는 해외 서버(GitHub Actions) 접속을 막아서(HTTP 406, 2026-12-14) 뺐다.
+// 디딤돌 조건이 바뀌면 국토부 보도자료가 정책브리핑에 올라오므로 위 목록 감시로 잡힌다.
+const PAGES = []
 
 const decode = (s) =>
   s
@@ -130,6 +130,10 @@ async function main() {
   const first = !state
   state ??= { seen: [], pages: {}, failing: {} }
   const seen = new Set(state.seen)
+  // 감시 대상에서 뺀 곳의 실패 기록은 지운다
+  const watched = new Set(['금융위원회 보도자료', '정책브리핑 보도자료', ...PAGES.map((p) => p.label)])
+  for (const k of Object.keys(state.failing)) if (!watched.has(k)) delete state.failing[k]
+  for (const u of Object.keys(state.pages)) if (!PAGES.some((p) => p.url === u)) delete state.pages[u]
 
   const fresh = [] // 새 발표
   const changed = [] // 바뀐 안내 페이지
@@ -171,7 +175,7 @@ async function main() {
 
   const lines = []
   if (first) {
-    lines.push('*[영끌판독기] 대출 규정 감시를 시작했어요*', `지금 올라와 있는 보도자료 ${seen.size}건과 디딤돌 안내 페이지를 기준으로 저장했어요. 매일 아침 확인해서 새 발표가 있으면 알려드려요.`)
+    lines.push('*[영끌판독기] 대출 규정 감시를 시작했어요*', `지금 올라와 있는 보도자료 ${seen.size}건을 기준으로 저장했어요. 매일 아침 확인해서 새 발표가 있으면 알려드려요.`)
   }
   if (fresh.length) {
     lines.push('*[영끌판독기] 대출 규정 관련 새 발표가 있어요*')

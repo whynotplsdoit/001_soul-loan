@@ -184,7 +184,7 @@ Vercel 정적 사이트 (Framework: Vite, Build: `npm run build`, Output: `dist`
 1. **규정 파일** (`src/data/rules.js`): 숫자 + 공식 출처 + 확인일. 화면에 "○○ 기준" 표시
 2. **변경 감지 (자동, 2026-12-14~)**: `.github/workflows/watch-rules.yml` 이 매일 9시(KST) `scripts/watch-rules.mjs` 실행
    - 금융위 보도자료·정책브리핑(국토부 등 전 부처) 보도자료에서 제목에 대출·DSR·LTV·디딤돌·보금자리·가계부채·규제지역 등이 들어간 **새 글** → 슬랙 알림
-   - 주택도시기금 디딤돌·신생아 특례 안내 페이지 **내용이 바뀌면** → 슬랙 알림
+   - 주택도시기금 디딤돌 안내 페이지는 해외 서버 접속을 막아서(HTTP 406) 못 봄 → 디딤돌 조건 변경은 국토부 보도자료(정책브리핑)로 잡힘
    - 사이트를 못 읽으면 한 번 알리고, 다시 읽히면 또 알림
    - 본 글 기록은 GitHub Actions 캐시(`.watch-state`)에 보관 (커밋하면 Vercel 배포가 돌아서). 캐시가 사라지면 다음 실행이 "감시 시작"으로 다시 기준을 잡음
    - 슬랙 주소: 레포 Settings → Secrets and variables → Actions → `SLACK_WEBHOOK_URL` (굿즈레이더와 같은 웹후크)
