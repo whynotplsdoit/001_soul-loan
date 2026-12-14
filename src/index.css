@@ -234,6 +234,22 @@ a {
   opacity: 0.4;
   cursor: default;
 }
+/* 화면 아래에 붙는 버튼 (현타 모드 집 고르기) */
+.sticky-cta {
+  position: sticky;
+  bottom: 0;
+  z-index: 5;
+  margin: 0 -20px -20px;
+  padding: 16px 20px calc(16px + env(safe-area-inset-bottom));
+  border-radius: 0 0 20px 20px;
+  background: linear-gradient(to bottom, transparent, var(--card) 16px);
+}
+/* 비활성일 때 뒤 목록이 비치지 않게 반투명 대신 회색 */
+.sticky-cta .primary:disabled {
+  opacity: 1;
+  background: var(--chip);
+  color: var(--sub);
+}
 .ghost {
   border: 1px solid var(--line);
   background: transparent;

@@ -133,9 +133,12 @@ export default function FunMode({ onSerious }) {
             </li>
           </ul>
 
-          <button className="primary" disabled={!target} onClick={() => setStep('money')}>
-            {target ? `${target.name} ${formatEok(target.price)} 도전하기` : '집을 골라주세요'}
-          </button>
+          {/* 목록이 길어도 스크롤 없이 누를 수 있게 화면 아래에 붙여 둔다 */}
+          <div className="sticky-cta">
+            <button className="primary" disabled={!target} onClick={() => setStep('money')}>
+              {target ? `${target.name} ${formatEok(target.price)} 도전하기` : '집을 골라주세요'}
+            </button>
+          </div>
         </section>
       )}
 
