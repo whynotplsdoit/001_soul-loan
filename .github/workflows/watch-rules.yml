@@ -1,10 +1,10 @@
-# 매일 아침 9시(한국 시간) 대출 규정 관련 새 발표를 확인해서 슬랙으로 알림
+# 매일 오후 5시 17분(한국 시간) 대출 규정 관련 새 발표를 확인해서 슬랙으로 알림
 # 필요한 것: 레포 Settings → Secrets and variables → Actions 에 SLACK_WEBHOOK_URL
 name: 대출 규정 감시
 
 on:
   schedule:
-    - cron: '0 0 * * *' # UTC 0시 = 한국 9시
+    - cron: '17 8 * * *' # UTC 8:17 = 한국 17:17 (낮에 나온 발표를 당일에 잡고, 예약이 몰리는 정각은 피함)
   workflow_dispatch: # Actions 탭에서 'Run workflow' 로 바로 실행
 
 jobs:
