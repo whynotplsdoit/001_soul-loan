@@ -9,6 +9,7 @@
 // 실행: SLACK_WEBHOOK_URL=... node scripts/watch-rules.mjs
 //  - 이전 기록은 .watch-state/state.json (GitHub Actions 캐시로 이어받음)
 //  - 기록이 없으면(첫 실행) 지금 상태만 저장하고 "감시 시작" 알림만 보낸다
+//  - 새 발표가 없는 날도 "확인 완료" 를 보낸다. 슬랙이 안 온 날 = 감시가 안 돈 날
 //  - DRY_RUN=1 이면 슬랙 대신 화면에 출력
 import { createHash } from 'node:crypto'
 import { mkdir, readFile, writeFile } from 'node:fs/promises'
@@ -193,9 +194,17 @@ async function main() {
   }
   if (recovered.length) lines.push(`[영끌판독기] 규정 감시: 다시 읽혀요 — ${recovered.join(', ')}`)
 
+  // 새 소식이 없어도 매일 보낸다 (안 오면 감시가 멈춘 것으로 알 수 있게)
+  if (!first && !fresh.length && !changed.length) {
+    const broken = Object.keys(state.failing)
+    const read = sources.map(([name]) => name).filter((name) => !broken.includes(name))
+    if (read.length) lines.unshift(`[영끌판독기] 오늘 규정 확인 완료: 새 발표 없음 (${read.join(', ')})`)
+    if (broken.length && !failed.length) lines.push(`아직 못 읽는 곳: ${broken.join(', ')}`)
+  }
+
   // 슬랙으로 보낸 내용도 실행 기록(Actions 로그)에 남긴다
-  console.log(lines.join('\n') || '새 발표 없음')
-  if (lines.length && !process.env.DRY_RUN) await slack(lines.join('\n'))
+  console.log(lines.join('\n'))
+  if (!process.env.DRY_RUN) await slack(lines.join('\n'))
 
   state.seen = [...seen].slice(-3000)
   state.checkedAt = new Date().toISOString()
